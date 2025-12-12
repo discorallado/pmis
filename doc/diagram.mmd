@@ -1,0 +1,493 @@
+erDiagram
+    USERS ||--o{ PROJECTS : "manages"
+    USERS ||--o{ PROJECTS : "sponsors"
+    USERS ||--o{ WORK_PACKAGES : "responsible"
+    USERS ||--o{ TASKS : "assigned_to"
+    USERS ||--o{ TASKS : "reviews"
+    USERS ||--o{ RESOURCES : "manages"
+    USERS ||--o{ RISKS : "identifies"
+    USERS ||--o{ RISKS : "owns"
+    USERS ||--o{ CONTRACTS : "signs"
+    USERS ||--o{ CONTRACTS : "creates"
+    USERS ||--o{ CONTRACTS : "approves"
+    USERS ||--o{ COMMUNICATIONS : "sends"
+    USERS ||--o{ STAKEHOLDERS : "manages"
+    USERS ||--o{ QUALITY_CONTROL_RECORDS : "measures"
+    USERS ||--o{ QUALITY_CONTROL_RECORDS : "corrects"
+    USERS ||--o{ CHANGE_REQUESTS : "requests"
+    USERS ||--o{ CHANGE_REQUESTS : "reviews"
+    USERS ||--o{ CHANGE_REQUESTS : "approves"
+    USERS ||--o{ CHANGE_REQUESTS : "implements"
+    USERS ||--o{ TEAMS : "member"
+    USERS ||--o{ PROJECT_DOCUMENTS : "uploads"
+    USERS ||--o{ PROJECT_DOCUMENTS : "approves"
+
+    PROJECTS ||--o{ WORK_PACKAGES : "contains"
+    PROJECTS ||--o{ TASKS : "contains"
+    PROJECTS ||--o{ COSTS : "has"
+    PROJECTS ||--o{ RISKS : "has"
+    PROJECTS ||--o{ CONTRACTS : "has"
+    PROJECTS ||--o{ COMMUNICATIONS : "has"
+    PROJECTS ||--o{ STAKEHOLDERS : "has"
+    PROJECTS ||--o{ QUALITY_METRICS : "has"
+    PROJECTS ||--o{ QUALITY_CONTROL_RECORDS : "has"
+    PROJECTS ||--o{ CHANGE_REQUESTS : "has"
+    PROJECTS ||--o{ TEAMS : "has"
+    PROJECTS ||--o{ PROJECT_DOCUMENTS : "has"
+    PROJECTS ||--o{ PROJECT_RESOURCE : "allocates"
+
+    WORK_PACKAGES ||--o{ WORK_PACKAGES : "parent-child"
+    WORK_PACKAGES ||--o{ TASKS : "contains"
+    WORK_PACKAGES ||--o{ COSTS : "has"
+    WORK_PACKAGES ||--o{ RISKS : "has"
+    WORK_PACKAGES ||--o{ QUALITY_METRICS : "has"
+    WORK_PACKAGES ||--o{ QUALITY_CONTROL_RECORDS : "has"
+    WORK_PACKAGES ||--o{ CHANGE_REQUESTS : "has"
+
+    TASKS ||--o{ COSTS : "has"
+    TASKS ||--o{ RISKS : "has"
+    TASKS ||--o{ QUALITY_METRICS : "has"
+    TASKS ||--o{ QUALITY_CONTROL_RECORDS : "has"
+    TASKS ||--o{ CHANGE_REQUESTS : "has"
+
+    RESOURCES ||--o{ COSTS : "incurs"
+    RESOURCES ||--o{ CONTRACTS : "provides"
+    RESOURCES ||--o{ PROJECT_RESOURCE : "allocated"
+    RESOURCES ||--o{ QUALITY_METRICS : "measures"
+
+    VENDORS ||--o{ CONTRACTS : "signs"
+    VENDORS ||--o{ COSTS : "charges"
+
+    QUALITY_METRICS ||--o{ QUALITY_CONTROL_RECORDS : "measured_by"
+
+    USERS {
+        int id PK
+        string name
+        string email
+        string password
+        string first_name
+        string last_name
+        string phone
+        string department
+        string position
+        string employee_id
+        string avatar
+        boolean is_active
+        datetime last_login_at
+        string last_login_ip
+        datetime email_verified_at
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    PROJECTS {
+        int id PK
+        string code
+        string name
+        text description
+        enum status
+        enum priority
+        date start_date
+        date end_date
+        date planned_start_date
+        date planned_end_date
+        decimal budget
+        decimal actual_cost
+        decimal progress
+        int project_manager_id FK
+        int sponsor_id FK
+        text objectives
+        text scope
+        text deliverables
+        text success_criteria
+        json metadata
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    WORK_PACKAGES {
+        int id PK
+        int project_id FK
+        int parent_id FK
+        string code
+        string name
+        text description
+        int level
+        enum type
+        date planned_start_date
+        date planned_end_date
+        date actual_start_date
+        date actual_end_date
+        decimal planned_effort
+        decimal actual_effort
+        decimal budget
+        decimal actual_cost
+        int progress
+        enum status
+        int responsible_id FK
+        json predecessors
+        json successors
+        json metadata
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    TASKS {
+        int id PK
+        int project_id FK
+        int work_package_id FK
+        string code
+        string name
+        text description
+        enum type
+        enum status
+        enum priority
+        date planned_start_date
+        date planned_end_date
+        date actual_start_date
+        date actual_end_date
+        decimal planned_effort
+        decimal actual_effort
+        int progress
+        int assigned_to FK
+        int reviewer_id FK
+        json dependencies
+        json tags
+        json metadata
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    RESOURCES {
+        int id PK
+        string code
+        string name
+        text description
+        enum type
+        enum category
+        string skill_set
+        decimal standard_rate
+        decimal overtime_rate
+        string currency
+        decimal max_availability
+        enum availability_unit
+        int manager_id FK
+        json capabilities
+        json certifications
+        json payment_terms
+        decimal credit_limit
+        json tax_information
+        text notes
+        boolean active
+        json metadata
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    COSTS {
+        int id PK
+        int project_id FK
+        int work_package_id FK
+        int task_id FK
+        string code
+        string name
+        text description
+        enum category
+        enum type
+        decimal amount
+        string currency
+        date date
+        int resource_id FK
+        int vendor_id FK
+        text justification
+        enum approval_status
+        int approved_by FK
+        datetime approved_at
+        json metadata
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    RISKS {
+        int id PK
+        int project_id FK
+        int work_package_id FK
+        int task_id FK
+        string code
+        string name
+        text description
+        enum category
+        enum type
+        enum probability
+        enum impact
+        decimal risk_score
+        date identified_date
+        int identified_by FK
+        int risk_owner_id FK
+        date potential_occurrence_date
+        text triggers
+        text consequences
+        text response_strategy
+        text contingency_plan
+        decimal contingency_reserve
+        enum status
+        date closing_date
+        text lessons_learned
+        json metadata
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    VENDORS {
+        int id PK
+        string code
+        string name
+        text description
+        string contact_person
+        string email
+        string phone
+        text address
+        string website
+        enum type
+        enum category
+        enum status
+        json capabilities
+        json certifications
+        json payment_terms
+        decimal credit_limit
+        json tax_information
+        text notes
+        json metadata
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    CONTRACTS {
+        int id PK
+        int project_id FK
+        int vendor_id FK
+        string contract_number
+        string title
+        text description
+        enum type
+        decimal total_value
+        string currency
+        date start_date
+        date end_date
+        date signature_date
+        int signatory_id FK
+        enum status
+        text scope_of_work
+        text deliverables
+        text terms_conditions
+        text payment_terms
+        text penalty_clause
+        text warranty_clause
+        json milestones
+        json attachments
+        int created_by FK
+        int approved_by FK
+        datetime approved_at
+        json metadata
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    COMMUNICATIONS {
+        int id PK
+        int project_id FK
+        int sender_id FK
+        string subject
+        text content
+        enum type
+        enum category
+        enum priority
+        enum status
+        date communication_date
+        json recipients
+        json cc_recipients
+        json bcc_recipients
+        json attachments
+        text meeting_notes
+        string meeting_location
+        time meeting_start_time
+        time meeting_end_time
+        json meeting_attendees
+        json metadata
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    STAKEHOLDERS {
+        int id PK
+        int project_id FK
+        string name
+        string email
+        string phone
+        text address
+        string organization
+        string position
+        enum type
+        enum role
+        enum interest_level
+        enum influence_level
+        enum impact_level
+        enum engagement_level
+        text expectations
+        text requirements
+        text concerns
+        text communication_preferences
+        enum communication_frequency
+        json communication_channels
+        int assigned_manager_id FK
+        boolean active
+        json metadata
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    QUALITY_METRICS {
+        int id PK
+        int project_id FK
+        int work_package_id FK
+        int task_id FK
+        string code
+        string name
+        text description
+        enum category
+        enum type
+        string unit_of_measure
+        decimal target_value
+        decimal acceptable_min
+        decimal acceptable_max
+        enum frequency
+        int measurement_method_id FK
+        enum status
+        text measurement_procedure
+        json acceptable_values
+        json metadata
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    QUALITY_CONTROL_RECORDS {
+        int id PK
+        int project_id FK
+        int quality_metric_id FK
+        int work_package_id FK
+        int task_id FK
+        date measurement_date
+        int measured_by FK
+        string measured_value
+        boolean is_acceptable
+        decimal deviation
+        text observations
+        text corrective_action
+        int corrective_action_by FK
+        date corrective_action_date
+        enum status
+        json attachments
+        json metadata
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    CHANGE_REQUESTS {
+        int id PK
+        int project_id FK
+        int work_package_id FK
+        int task_id FK
+        string cr_number
+        string title
+        text description
+        enum type
+        enum priority
+        text justification
+        text impact_analysis
+        text alternatives_considered
+        decimal cost_impact
+        int schedule_impact_days
+        int requested_by FK
+        date request_date
+        enum status
+        int reviewed_by FK
+        date review_date
+        int approved_by FK
+        date approval_date
+        date implementation_date
+        int implemented_by FK
+        json affected_items
+        json attachments
+        json metadata
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    TEAMS {
+        int id PK
+        int project_id FK
+        int user_id FK
+        enum role
+        date start_date
+        date end_date
+        decimal allocation_percentage
+        text responsibilities
+        text authority
+        boolean active
+        json permissions
+        json metadata
+        datetime created_at
+        datetime updated_at
+    }
+
+    PROJECT_DOCUMENTS {
+        int id PK
+        int project_id FK
+        int uploaded_by FK
+        string name
+        string filename
+        string mime_type
+        bigint size
+        string path
+        enum category
+        string version
+        enum status
+        int approved_by FK
+        datetime approved_at
+        text description
+        json tags
+        json metadata
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    PROJECT_RESOURCE {
+        int id PK
+        int project_id FK
+        int resource_id FK
+        decimal allocated_units
+        decimal utilization_rate
+        date start_date
+        date end_date
+        decimal budget_cost
+        decimal actual_cost
+        json calendar
+        json metadata
+        datetime created_at
+        datetime updated_at
+    }
